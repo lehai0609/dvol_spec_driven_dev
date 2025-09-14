@@ -1,0 +1,26 @@
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["src"]
+src_paths = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-select = [
+  "E",  # pycodestyle
+  "F",  # pyflakes
+  "I",  # isort
+  "B",  # bugbear
+]
+ignore = [
+  "E203",  # whitespace before ':' (compatible with black)
+]
+src = ["src", "tests"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]

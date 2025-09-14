@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Lint
+        run: |
+          black --check .
+          ruff check .
+      - name: Run unit tests
+        run: pytest -q
+      - name: Notebook (papermill) smoke test
+        run: |
+          d=$(date +%F)
+          mkdir -p data/artifacts/$d
+          papermill notebooks/vol-iv-signal.ipynb data/artifacts/$d/vol-iv-signal-output.ipynb -p run_date $d -p run_mode batch -p model_id baseline_v1 -p cost_scenario Base -p output_dir data/artifacts/$d
+          jupyter nbconvert --to html data/artifacts/$d/vol-iv-signal-output.ipynb --output data/artifacts/$d/report.html
